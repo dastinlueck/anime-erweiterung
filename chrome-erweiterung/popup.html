@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --night: #1b1733; --dusk: #262046; --line: #3a3263; --text: #f4f0ff; --muted: #a69dcc;
+    --sakura: #ff8fb8; --leaf: #7fe0b0; --ember: #ff7a7a;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { width: 330px; margin: 0; background: var(--night); color: var(--text);
+    font: 400 13.5px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--sakura); outline-offset: 2px; }
+
+  /* Oben: was gerade laeuft */
+  .now { position: relative; overflow: hidden; padding: 18px 18px 16px; min-height: 128px;
+    display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: center; }
+  .now::before { content: ""; position: absolute; inset: -30px; background: var(--cover, none) center / cover;
+    filter: blur(26px) saturate(1.4); opacity: .55; }
+  .now::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgb(27 23 51 / .25), var(--night) 96%); }
+  .now > * { position: relative; z-index: 1; min-width: 0; }
+  .poster { width: 64px; aspect-ratio: 2 / 3; border-radius: 8px; object-fit: cover; background: var(--dusk);
+    box-shadow: 0 6px 18px rgb(0 0 0 / .4); }
+  .poster.empty { display: grid; place-items: center; color: var(--muted); font-size: 26px; }
+  h1 { margin: 0; font: 600 17px/1.2 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    letter-spacing: -.01em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .episode { margin: 3px 0 0; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .status { display: inline-flex; align-items: center; gap: 7px; margin-top: 9px; font-size: 12.5px; color: var(--muted); }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+  .status.ok { color: var(--leaf); }
+  .status.ok::before { background: var(--leaf); box-shadow: 0 0 0 3px rgb(127 224 176 / .18); }
+  .status.error { color: var(--ember); }
+  .status.error::before { background: var(--ember); }
+
+  /* Einstellungen */
+  main { padding: 4px 18px 18px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 11px 0; cursor: pointer; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .row small { display: block; color: var(--muted); font-size: 12px; }
+  input[role="switch"] { appearance: none; flex: none; width: 38px; height: 22px; margin: 0; border-radius: 11px;
+    background: var(--line); position: relative; cursor: pointer; transition: background .15s; }
+  input[role="switch"]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+    border-radius: 50%; background: var(--text); transition: transform .15s; }
+  input[role="switch"]:checked { background: var(--sakura); }
+  input[role="switch"]:checked::after { transform: translateX(16px); background: #2a0f1d; }
+
+  h2 { margin: 18px 0 10px; font: 600 14px/1.2 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; }
+  fieldset { border: 0; margin: 0 0 12px; padding: 0; }
+  legend { padding: 0; margin-bottom: 6px; color: var(--muted); font-size: 12.5px; }
+  .seg { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; border-radius: 10px;
+    background: var(--dusk); border: 1px solid var(--line); }
+  .seg::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3);
+    border-radius: 7px; background: var(--sakura); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .2s ease; }
+  .seg label { position: relative; text-align: center; padding: 6px 0; border-radius: 7px; cursor: pointer; color: var(--muted); }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label:has(input:checked) { color: #2a0f1d; font-weight: 600; }
+  .seg label:has(input:focus-visible) { outline: 2px solid var(--text); outline-offset: -2px; }
+  .skipinfo { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+  .skipinfo:empty { display: none; }
+
+  .access { margin-top: 14px; padding: 12px 14px; border-radius: 10px; border: 1px solid rgb(255 143 184 / .4);
+    background: rgb(255 143 184 / .08); }
+  .access p { margin: 0 0 10px; font-size: 12.5px; }
+  .access button { border: 0; border-radius: 8px; padding: 8px 14px; background: var(--sakura); color: #2a0f1d;
+    font-weight: 600; cursor: pointer; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+  <header class="now" id="now">
+    <div class="poster empty" id="poster" aria-hidden="true">◐</div>
+    <div>
+      <h1 id="title">Gerade läuft kein Anime</h1>
+      <p class="episode" id="episode">Öffne eine Folge auf aniworld.to.</p>
+      <span class="status" id="status" role="status">Verbinde mit Zockt …</span>
+    </div>
+  </header>
+
+  <main>
+    <label class="row"><span>In Discord anzeigen<small>Dein Profil zeigt Anime und Folge</small></span>
+      <input type="checkbox" role="switch" id="enabled"></label>
+    <label class="row"><span>Nächste Folge automatisch<small>Startet 5 Sekunden nach dem Ende</small></span>
+      <input type="checkbox" role="switch" id="autoNext"></label>
+    <label class="row"><span>Werbefenster blockieren<small>Gilt nach dem Neuladen der Seite</small></span>
+      <input type="checkbox" role="switch" id="blockAds"></label>
+    <label class="row"><span>Crunchyroll-Design<small>Für Start-, Serien- und Folgenseite, sofort sichtbar</small></span>
+      <input type="checkbox" role="switch" id="theme"></label>
+
+    <h2>Überspringen</h2>
+    <fieldset>
+      <legend>Intro</legend>
+      <div class="seg" data-name="intro">
+        <label><input type="radio" name="intro" value="off">Aus</label>
+        <label><input type="radio" name="intro" value="button">Knopf</label>
+        <label><input type="radio" name="intro" value="auto">Automatisch</label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Ending</legend>
+      <div class="seg" data-name="ending">
+        <label><input type="radio" name="ending" value="off">Aus</label>
+        <label><input type="radio" name="ending" value="button">Knopf</label>
+        <label><input type="radio" name="ending" value="auto">Automatisch</label>
+      </div>
+    </fieldset>
+    <p class="skipinfo" id="skipinfo"></p>
+
+    <div class="access" id="access" hidden>
+      <p>Für die Zeit in Discord, die nächste Folge, das Überspringen und das Blocken der Werbung braucht die
+        Erweiterung Zugriff auf den Player. Der kommt von wechselnden Adressen, darum fragt Chrome nach allen
+        Webseiten. Genutzt wird das nur in aniworld.to-Tabs.</p>
+      <button id="allow" type="button">Zugriff erlauben</button>
+    </div>
+    <p class="skipinfo" id="version"></p>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

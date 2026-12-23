@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Zockt: Anime in Discord",
+  "version": "1.10",
+  "description": "Zeigt in Discord, welchen Anime du gerade auf aniworld.to schaust, startet die nächste Folge von selbst, blockt Werbefenster, überspringt Intro und Ending und gibt aniworld.to auf Wunsch einen Crunchyroll-Look. Braucht das Programm Zockt.",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "scripting"],
+  "host_permissions": ["http://127.0.0.1:47823/*", "https://api.aniskip.com/*", "https://graphql.anilist.co/*"],
+  "optional_host_permissions": ["https://*/*"],
+  "content_scripts": [
+    {"matches": ["https://aniworld.to/*"], "js": ["content.js", "next.js"], "run_at": "document_idle"},
+    {"matches": ["https://aniworld.to/*"], "css": ["theme.css"], "js": ["theme.js"], "run_at": "document_start"}
+  ],
+  "background": {"service_worker": "background.js"},
+  "action": {"default_title": "Zockt: Anime in Discord", "default_popup": "popup.html"},
+  "icons": {"16": "icon16.png", "48": "icon48.png", "128": "icon128.png"}
+}

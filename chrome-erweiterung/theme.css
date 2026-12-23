@@ -1,0 +1,800 @@
+/* Crunchyroll-Stil fuer aniworld.to (Folgen- und Serienseite). Wirkt nur, wenn theme.js
+   die Klasse zockt-cr an <html> setzt; ohne sie bleibt die Seite unveraendert. */
+
+html.zockt-cr {
+  --cr-black: #000;
+  --cr-surface: #141519;
+  --cr-raised: #23252b;
+  --cr-line: #2f3136;
+  --cr-orange: #f47521;
+  --cr-orange-hover: #ff8b3d;
+  --cr-text: #fff;
+  --cr-muted: #a0a0a0;
+  --cr-font: "Lato", "Helvetica Neue", Arial, sans-serif;
+
+  /* Farben der Seite selbst umstellen */
+  --bg: var(--cr-black);
+  --noise: none;
+  --card: var(--cr-surface);
+  --widget: var(--cr-surface);
+  --card-bg: var(--cr-raised);
+  --clr-primary: var(--cr-orange);
+  --clr-surface-alt: var(--cr-raised);
+  --orange: var(--cr-orange);
+  --bs-primary: var(--cr-orange);
+  --bs-primary-rgb: 244, 117, 33;
+  --bs-link-color: var(--cr-orange);
+  --bs-link-color-rgb: 244, 117, 33;
+  --bs-link-hover-color: var(--cr-orange-hover);
+  --bs-body-bg: var(--cr-black);
+  --bs-body-font-family: var(--cr-font);
+  --bs-border-radius: 0;
+  --bs-border-radius-lg: 0;
+  --bs-border-radius-sm: 0;
+  background: var(--cr-black);
+}
+html.zockt-cr body {
+  background: var(--cr-black) !important;
+  font-family: var(--cr-font);
+  color: var(--cr-text);
+}
+html.zockt-cr .text-primary { color: var(--cr-orange) !important; }
+html.zockt-cr .background-1,
+html.zockt-cr .element-wrapper-grey,
+html.zockt-cr .accordion-item { background: var(--cr-surface) !important; border-radius: 0 !important; }
+html.zockt-cr ::selection { background: var(--cr-orange); color: var(--cr-black); }
+
+/* Kopfzeile */
+html.zockt-cr .bg-header {
+  background: var(--cr-raised) !important;
+  box-shadow: 0 1px 0 var(--cr-line);
+}
+html.zockt-cr .navbar .nav-link { font-weight: 700; color: var(--cr-text); }
+html.zockt-cr .navbar .nav-link:hover { color: var(--cr-orange); }
+
+/* Knoepfe */
+html.zockt-cr .btn-primary,
+html.zockt-cr .btn-orange {
+  --bs-btn-bg: var(--cr-orange);
+  --bs-btn-border-color: var(--cr-orange);
+  --bs-btn-hover-bg: var(--cr-orange-hover);
+  --bs-btn-hover-border-color: var(--cr-orange-hover);
+  --bs-btn-active-bg: var(--cr-orange);
+  --bs-btn-color: var(--cr-black);
+  --bs-btn-hover-color: var(--cr-black);
+  background: var(--cr-orange) !important;
+  border-color: var(--cr-orange) !important;
+  color: var(--cr-black) !important;
+  border-radius: 0 !important;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+html.zockt-cr .btn-primary:hover,
+html.zockt-cr .btn-orange:hover { background: var(--cr-orange-hover) !important; }
+html.zockt-cr .btn-glass,
+html.zockt-cr .btn-outline-light {
+  background: transparent !important;
+  border: 2px solid var(--cr-orange) !important;
+  color: var(--cr-orange) !important;
+  border-radius: 0 !important;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  backdrop-filter: none;
+}
+html.zockt-cr .btn-glass:hover,
+html.zockt-cr .btn-outline-light:hover { background: rgb(244 117 33 / .12) !important; }
+
+/* Staffel- und Folgenauswahl (beide Seiten) */
+html.zockt-cr #season-nav .nav-link,
+html.zockt-cr #episode-nav .nav-link {
+  min-width: 40px;
+  border-radius: 0 !important;
+  background: var(--cr-raised) !important;
+  color: var(--cr-text) !important;
+  font-weight: 700;
+  text-align: center;
+  border: 0 !important;
+}
+html.zockt-cr #season-nav .nav-link:hover,
+html.zockt-cr #episode-nav .nav-link:hover { background: #3a3c44 !important; }
+html.zockt-cr #season-nav .nav-link:is(.active, .is-current, [aria-current="page"]),
+html.zockt-cr #episode-nav .nav-link:is(.active, .is-current, [aria-current="page"]) {
+  background: var(--cr-orange) !important;
+  color: var(--cr-black) !important;
+}
+html.zockt-cr .season-pills__label { color: var(--cr-muted); font-weight: 700; }
+
+/* ------------------------------------------------------------------ Folgenseite */
+html.zockt-cr .show-header-wrapper:has(.episode-layout) > .backdrop-picture { display: none; }
+html.zockt-cr .episode-title__context {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--cr-orange);
+  font-size: 1rem;
+  font-weight: 700;
+}
+html.zockt-cr .episode-title__main { font-size: clamp(1.4rem, 2.2vw, 1.9rem); font-weight: 900; }
+html.zockt-cr .episode-layout__stage .border-radius-top-1,
+html.zockt-cr .episode-layout__stage .border-radius-bottom-1 { border-radius: 0 !important; }
+html.zockt-cr .episode-layout__stage .background-1 { background: var(--cr-surface) !important; }
+html.zockt-cr .episode-nav-current { color: var(--cr-muted); font-weight: 700; }
+html.zockt-cr .player-wrap,
+html.zockt-cr #player-iframe { background: var(--cr-black); border-radius: 0 !important; }
+
+/* Sprachen und Anbieter unter dem Player */
+html.zockt-cr .hb-lang {
+  background: var(--cr-raised) !important;
+  border: 0 !important;
+  border-bottom: 3px solid transparent !important;
+  border-radius: 0 !important;
+  color: var(--cr-text) !important;
+  box-shadow: none !important;
+}
+html.zockt-cr .hb-lang:hover { background: #2f3138 !important; }
+html.zockt-cr .hb-lang.active { border-bottom-color: var(--cr-orange) !important; background: #2a2018 !important; }
+html.zockt-cr .hb-lang.active .hb-lang__main { color: var(--cr-orange) !important; }
+html.zockt-cr .hb-btn {
+  background: var(--cr-raised) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: var(--cr-text) !important;
+}
+html.zockt-cr .hb-btn__value { color: var(--cr-orange) !important; font-weight: 700; }
+html.zockt-cr .hb-menu { background: var(--cr-raised) !important; border-radius: 0 !important; border: 1px solid var(--cr-line); }
+html.zockt-cr .hb-host-item.active { background: rgb(244 117 33 / .15) !important; color: var(--cr-orange) !important; }
+
+/* Kommentare und Hinweise */
+html.zockt-cr .comment-section { background: var(--cr-surface) !important; border-color: var(--cr-line) !important; border-radius: 0 !important; }
+html.zockt-cr .comment-section .login-hint,
+html.zockt-cr .comment-section [class*="hint"] { background: var(--cr-raised) !important; border-radius: 0 !important; }
+html.zockt-cr .comment-section a,
+html.zockt-cr .text-link-reversed { color: var(--cr-orange) !important; }
+html.zockt-cr .hb-btn svg { color: var(--cr-orange); }
+
+/* Seitenleiste */
+html.zockt-cr .episode-layout__side > .p-3,
+html.zockt-cr .rating-card { background: var(--cr-surface) !important; border-radius: 0 !important; backdrop-filter: none; }
+html.zockt-cr .series-info-card {
+  background: var(--cr-surface) !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+}
+html.zockt-cr .series-info-card__cover,
+html.zockt-cr .series-info-card__cover img { border-radius: 0 !important; }
+html.zockt-cr .series-info-card__title a { color: var(--cr-text); font-weight: 900; }
+html.zockt-cr .series-info-card__title a:hover { color: var(--cr-orange); }
+html.zockt-cr .series-info-card__more { color: var(--cr-orange) !important; font-weight: 700; text-transform: uppercase; }
+
+/* ------------------------------------------------------------------ Serienseite */
+html.zockt-cr .show-header-wrapper:has(.series-hero) > .backdrop-picture { opacity: .55; }
+html.zockt-cr .show-header-wrapper:has(.series-hero) > .backdrop-picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, var(--cr-black) 0%, rgb(0 0 0 / .75) 38%, rgb(0 0 0 / .1) 75%),
+    linear-gradient(0deg, var(--cr-black) 0%, transparent 45%);
+}
+html.zockt-cr .series-hero__title {
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 900;
+  letter-spacing: -.01em;
+  line-height: 1.08;
+}
+html.zockt-cr .series-hero__meta,
+html.zockt-cr .series-hero__meta a { color: var(--cr-muted) !important; }
+html.zockt-cr .series-hero__meta a:hover { color: var(--cr-orange) !important; }
+html.zockt-cr .series-hero__poster img { border-radius: 0 !important; box-shadow: 0 10px 40px rgb(0 0 0 / .7); }
+html.zockt-cr .series-play-btn { padding: .7rem 1.6rem; font-size: 1rem; }
+html.zockt-cr .series-tile,
+html.zockt-cr .series-tile__icon { border-radius: 0 !important; }
+html.zockt-cr .series-tile {
+  background: transparent !important;
+  border: 2px solid #44464d !important;
+  color: var(--cr-text) !important;
+}
+html.zockt-cr .series-tile:hover { border-color: var(--cr-orange) !important; color: var(--cr-orange) !important; }
+html.zockt-cr .lang-chip,
+html.zockt-cr .series-genre-tag {
+  border-radius: 0 !important;
+  background: var(--cr-raised) !important;
+  color: var(--cr-text) !important;
+  border: 0 !important;
+}
+html.zockt-cr .series-genre-tag:hover { color: var(--cr-orange) !important; }
+html.zockt-cr .series-desc { color: #dadada; }
+html.zockt-cr .series-desc__more { color: var(--cr-orange) !important; font-weight: 700; }
+
+/* Folgenliste der Serienseite */
+html.zockt-cr .episode-section h2 { font-weight: 900; }
+html.zockt-cr .episode-table-wrap { border-radius: 0 !important; box-shadow: none !important; background: var(--cr-surface); }
+html.zockt-cr .episode-table { --bs-table-bg: transparent; --bs-table-color: var(--cr-text); }
+html.zockt-cr .episode-table thead th {
+  background: var(--cr-surface) !important;
+  color: var(--cr-muted) !important;
+  border-bottom: 1px solid var(--cr-line) !important;
+  font-weight: 700;
+}
+html.zockt-cr .episode-row > * { background: transparent !important; border-bottom: 1px solid var(--cr-line); }
+html.zockt-cr .episode-row { transition: background .12s; }
+html.zockt-cr .episode-row:hover > * { background: var(--cr-raised) !important; }
+html.zockt-cr .episode-number-cell { color: var(--cr-orange) !important; font-weight: 900; font-size: 1.15rem; }
+html.zockt-cr .episode-title-ger { font-weight: 700; }
+html.zockt-cr .episode-row:hover .episode-title-ger { color: var(--cr-orange); }
+html.zockt-cr .episode-row.zockt-last > * { background: rgb(244 117 33 / .1) !important; }
+html.zockt-cr .episode-row.zockt-last .episode-title-ger::after {
+  content: "Zuletzt geschaut";
+  margin-left: .6em;
+  padding: 1px 6px;
+  background: var(--cr-orange);
+  color: var(--cr-black);
+  font-size: .7rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  vertical-align: 2px;
+}
+
+/* Kacheln "Das schauen andere" */
+html.zockt-cr .continue-cover { border-radius: 0 !important; }
+html.zockt-cr .continue-card:hover .continue-title { color: var(--cr-orange); }
+html.zockt-cr .card-mini { border-radius: 0 !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.zockt-cr .episode-row { transition: none; }
+}
+
+/* ================================================================== Crunchyroll-Layout
+   Folgen- und Serienseite neu angeordnet: grosser Player oben, aufgeraeumte Spalten,
+   Folgen als Kacheln. Kleinkram (Brotkrumen, FAQ, Sammlungen, Sprecherliste) ist aus. */
+
+html:not(.zockt-cr) .zockt-ui { display: none !important; }
+html.zockt-cr .zockt-ui { font-family: var(--cr-font); }
+
+/* Kopfzeile: Schriftzug statt Bild-Logo */
+html.zockt-cr .navbar-brand .logo,
+html.zockt-cr .navbar-brand .logo-summary { display: none; }
+html.zockt-cr .navbar-brand::after {
+  content: "AniWorld";
+  color: var(--cr-orange);
+  font: 900 1.7rem/1 var(--cr-font);
+  letter-spacing: -.03em;
+}
+html.zockt-cr .navbar .btn { padding: .45rem 1rem; font-size: .85rem; }
+
+/* Weg damit */
+html.zockt-cr nav:has(> .breadcrumb),
+html.zockt-cr section.continue-widget:has(.faq-reco),
+html.zockt-cr h4:has(+ .row .card-mini),
+html.zockt-cr .row:has(> div > a > .card-mini),
+html.zockt-cr .row:has(> div > a > .card-mini) + .text-center,
+html.zockt-cr .col-12:has(> .row > .col-12 > #faqAccordion),
+html.zockt-cr .footer-notice { display: none !important; }
+
+/* Ueberschriften weiss wie bei Crunchyroll, Orange nur fuer Akzente */
+html.zockt-cr :is(h2, h4, h6).text-primary { color: var(--cr-text) !important; font-weight: 900; font-size: 1.35rem; }
+
+/* Kommentare nur auf Knopfdruck */
+html.zockt-cr:not(.zockt-comments) .episode-layout__main > #comments,
+html.zockt-cr:not(.zockt-comments) .episode-layout__main > [id^="react-"],
+html.zockt-cr:not(.zockt-comments) section:has(> [id^="react-"]) { display: none !important; }
+html.zockt-cr .zockt-comments-btn {
+  display: block;
+  width: 100%;
+  margin: 0 0 18px;
+  padding: 13px;
+  border: 2px solid #44464d;
+  background: transparent;
+  color: var(--cr-text);
+  font-weight: 900;
+  font-size: .85rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  cursor: pointer;
+}
+html.zockt-cr .zockt-comments-btn:hover { border-color: var(--cr-orange); color: var(--cr-orange); }
+html.zockt-cr .zockt-comments-btn:focus-visible { outline: 2px solid var(--cr-orange); outline-offset: 2px; }
+
+/* ------------------------------------------------------------------ Folgenseite */
+html.zockt-cr .episode-layout {
+  grid-template-columns: minmax(0, 1fr) 360px !important;
+  grid-template-areas: "player player" "head side" "langs side" "main side" !important;
+  /* Die letzte Zeile waechst mit der rechten Spalte, damit links keine Luecken entstehen */
+  grid-template-rows: auto auto auto 1fr !important;
+  column-gap: 48px !important;
+  row-gap: 0 !important;
+  align-items: start;
+}
+/* Die Huellen um den Player loesen sich auf, damit Player und Sprachwahl eigene Plaetze bekommen */
+html.zockt-cr .episode-layout__stage,
+html.zockt-cr .episode-layout__stage > section,
+html.zockt-cr .episode-layout__stage .row.g-0 { display: contents !important; }
+html.zockt-cr .episode-layout__stage > section > div:not(.row) { display: none !important; }
+html.zockt-cr .episode-layout__stage .row.g-0 > div { padding: 0 !important; margin: 0; }
+html.zockt-cr .episode-layout__stage .row.g-0 > :has(.player-wrap) {
+  grid-area: player;
+  justify-self: center;
+  width: min(100%, calc((100vh - 150px) * 16 / 9));
+  margin: 6px 0 30px;
+}
+html.zockt-cr .episode-layout__stage .row.g-0 > :has(#episode-links) { grid-area: langs; margin-top: 18px; }
+html.zockt-cr .episode-layout__stage .row.g-0 > :not(:has(.player-wrap)):not(:has(#episode-links)) { display: none !important; }
+html.zockt-cr .episode-layout__stage .row.g-0 > :has(#episode-links) > div { background: transparent !important; padding: 0 !important; }
+html.zockt-cr .player-wrap {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  background: var(--cr-black);
+}
+/* Nicht im Vollbild der Erweiterung (dann ist der Player ein Popover mit eigenen Massen) */
+html.zockt-cr .player-wrap #player-iframe:not([popover]) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important; /* die Seite setzt 450px direkt am Player */
+  max-height: none !important;
+}
+
+html.zockt-cr .episode-layout__head { grid-area: head; }
+html.zockt-cr .episode-title__context { display: none; }
+html.zockt-cr .episode-layout__head .d-flex:has(> .episode-title) { flex-wrap: wrap; }
+html.zockt-cr .zockt-series {
+  flex-basis: 100%;
+  width: max-content;
+  max-width: 100%;
+  margin-bottom: 6px;
+  color: var(--cr-orange);
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-decoration: none;
+}
+html.zockt-cr .zockt-series:hover { text-decoration: underline; }
+html.zockt-cr .episode-title__main::before { content: attr(data-zockt-prefix); }
+html.zockt-cr .episode-layout__head article .text-muted { color: var(--cr-muted) !important; font-size: .9rem; }
+/* Beschreibung gleich zeigen statt hinter einem Link */
+html.zockt-cr .episode-layout__head .collapse { display: block !important; height: auto !important; }
+html.zockt-cr .episode-layout__head .collapse > div { color: #dadada !important; font-size: .95rem !important; max-width: 75ch; }
+html.zockt-cr .js-toggle-desc,
+html.zockt-cr .zockt-dot { display: none !important; }
+
+html.zockt-cr .host-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+html.zockt-cr .episode-layout__main { grid-area: main; margin-top: 34px; }
+html.zockt-cr .episode-layout__main > h2:not(#comments),
+html.zockt-cr .episode-layout__main > .element-wrapper-grey { display: none !important; }
+
+/* Rechte Spalte: Naechste Folge und Folgenliste statt Zahlenraster und Infokarte */
+html.zockt-cr .episode-layout__side { grid-area: side; display: flex !important; flex-direction: column; }
+html.zockt-cr .episode-layout__side > .p-3,
+html.zockt-cr .episode-layout__side .series-info-card,
+html.zockt-cr .episode-layout__side .mb-3:has(> .rating-card) { display: none !important; }
+html.zockt-cr .episode-layout__side > .mt-3 { order: 2; margin-top: 18px !important; }
+html.zockt-cr .zockt-panel { order: 1; }
+html.zockt-cr .zockt-label { margin: 0 0 12px; color: var(--cr-text); font: 900 1.05rem/1.2 var(--cr-font); }
+html.zockt-cr .zockt-next {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  margin-bottom: 30px;
+  color: var(--cr-text);
+  text-decoration: none;
+}
+html.zockt-cr .zockt-thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(0deg, rgb(0 0 0 / .6), transparent 55%), var(--zockt-shot, var(--cr-raised)) 30% 35% / 260% auto;
+  outline: 2px solid transparent;
+  transition: outline-color .12s;
+}
+html.zockt-cr .zockt-thumb span { position: absolute; left: 8px; bottom: 5px; font-weight: 900; font-size: 1.05rem; }
+html.zockt-cr .zockt-next small { display: block; color: var(--cr-muted); font-weight: 700; font-size: .8rem; }
+html.zockt-cr .zockt-next strong { display: block; font-weight: 700; line-height: 1.3; margin-top: 2px; }
+html.zockt-cr .zockt-next:hover .zockt-thumb { outline-color: var(--cr-orange); }
+html.zockt-cr .zockt-next:hover strong { color: var(--cr-orange); }
+html.zockt-cr .zockt-listhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+html.zockt-cr .zockt-listhead .zockt-label { margin: 0; }
+html.zockt-cr .zockt-season {
+  padding: 6px 28px 6px 10px;
+  border: 0;
+  background: var(--cr-raised) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23fff'/%3E%3C/svg%3E") no-repeat right 10px center;
+  appearance: none;
+  color: var(--cr-text);
+  font: 700 .85rem var(--cr-font);
+  cursor: pointer;
+}
+html.zockt-cr .zockt-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  max-height: min(62vh, 640px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #44464d transparent;
+  border-top: 1px solid var(--cr-line);
+}
+html.zockt-cr .zockt-list a {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 8px;
+  padding: 11px 10px;
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid var(--cr-line);
+  color: #dadada;
+  text-decoration: none;
+  line-height: 1.3;
+}
+html.zockt-cr .zockt-list a:hover { background: var(--cr-raised); color: var(--cr-text); }
+html.zockt-cr .zockt-list a[aria-current] { border-left-color: var(--cr-orange); background: #1c1d22; color: var(--cr-text); font-weight: 700; }
+html.zockt-cr .zockt-list .num { color: var(--cr-muted); font-weight: 900; }
+html.zockt-cr .zockt-list a[aria-current] .num { color: var(--cr-orange); }
+
+@media (max-width: 991.98px) {
+  html.zockt-cr .episode-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-areas: "player" "head" "langs" "side" "main" !important;
+    grid-template-rows: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ Serienseite */
+html.zockt-cr .show-header-wrapper:has(.series-hero) > .backdrop-picture { height: min(78vh, 760px); opacity: 1; }
+html.zockt-cr .show-header-wrapper:has(.series-hero) > .backdrop-picture img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+html.zockt-cr .series-hero {
+  grid-template-columns: minmax(0, 820px) !important;
+  grid-template-areas: "head" "body" !important;
+  align-content: end;
+  min-height: min(64vh, 620px);
+  padding: 32px 0 26px;
+}
+html.zockt-cr .series-hero__poster { display: none !important; }
+html.zockt-cr .series-hero__head { flex-direction: column; align-items: flex-start; gap: 10px; }
+html.zockt-cr .series-hero__tags { order: 3; }
+html.zockt-cr .series-hero__body { flex-direction: column; align-items: flex-start; gap: 18px; }
+html.zockt-cr .series-details { max-width: 600px; }
+html.zockt-cr .series-desc { line-height: 1.6; }
+
+/* Staffeln als Reiter */
+html.zockt-cr .show-header-wrapper:has(.series-hero) #season-nav { margin: 10px 0 26px !important; border-bottom: 1px solid var(--cr-line); }
+html.zockt-cr .show-header-wrapper:has(.series-hero) #season-nav ul { gap: 4px; }
+html.zockt-cr .show-header-wrapper:has(.series-hero) #season-nav li { margin: 0 !important; }
+html.zockt-cr .show-header-wrapper:has(.series-hero) #season-nav .season-pills__label { display: none; }
+html.zockt-cr .show-header-wrapper:has(.series-hero) #season-nav .nav-link {
+  min-width: 0;
+  padding: 12px 18px !important;
+  background: transparent !important;
+  color: var(--cr-muted) !important;
+  border-bottom: 3px solid transparent !important;
+  font-weight: 900;
+}
+html.zockt-cr .show-header-wrapper:has(.series-hero) #season-nav .nav-link:hover { color: var(--cr-text) !important; }
+html.zockt-cr .show-header-wrapper:has(.series-hero) #season-nav .nav-link:is(.active, .is-current, [aria-current="page"]) {
+  background: transparent !important;
+  color: var(--cr-text) !important;
+  border-bottom-color: var(--cr-orange) !important;
+}
+html.zockt-cr .show-header-wrapper:has(.series-hero) #season-nav .nav-link:not([href$="/staffel-0"])::before { content: "Staffel "; }
+html.zockt-cr .show-header-wrapper:has(.series-hero) #episode-nav,
+html.zockt-cr .episode-section > div:first-child { display: none !important; }
+
+/* Folgen als Kacheln */
+html.zockt-cr .episode-table-wrap { background: transparent !important; overflow: visible !important; margin-top: 0 !important; }
+html.zockt-cr .episode-table,
+html.zockt-cr .episode-table tbody { display: block; }
+html.zockt-cr .episode-table thead { display: none; }
+html.zockt-cr .episode-table tbody {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 30px 20px;
+}
+html.zockt-cr .episode-row {
+  display: grid;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  grid-template-areas: "shot" "title" "langs";
+  grid-template-rows: auto auto 1fr;
+  cursor: pointer;
+}
+html.zockt-cr .episode-row > * { display: block; padding: 0 !important; border: 0 !important; background: transparent !important; }
+html.zockt-cr .episode-row::before {
+  content: "";
+  grid-area: shot;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 10px;
+  background:
+    linear-gradient(0deg, rgb(0 0 0 / .65), transparent 50%),
+    var(--zockt-shot, var(--cr-raised)) var(--zockt-x, 50%) var(--zockt-y, 50%) / 280% auto;
+  transition: filter .15s;
+}
+html.zockt-cr .episode-row:hover::before { filter: brightness(1.2); outline: 2px solid var(--cr-orange); }
+html.zockt-cr .episode-row.zockt-last::before { box-shadow: inset 0 -4px 0 var(--cr-orange); }
+html.zockt-cr .episode-table .episode-row,
+html.zockt-cr .episode-table .episode-row:hover,
+html.zockt-cr .episode-table .episode-row > *,
+html.zockt-cr .episode-table .episode-row:hover > * { background: transparent !important; box-shadow: none !important; }
+html.zockt-cr .episode-number-cell {
+  grid-area: shot;
+  align-self: end;
+  justify-self: start;
+  margin: 0 0 18px 10px;
+  color: var(--cr-text) !important;
+  font-size: 1.3rem !important;
+  text-shadow: 0 1px 6px rgb(0 0 0 / .8);
+}
+html.zockt-cr .episode-number-cell::before { content: "E"; }
+html.zockt-cr .episode-title-cell { grid-area: title; }
+html.zockt-cr .episode-title-ger { font-size: 1rem; line-height: 1.3; }
+html.zockt-cr .episode-title-eng { margin-top: 2px; font-size: .85rem; color: var(--cr-muted) !important; }
+html.zockt-cr .episode-watch-cell { display: none !important; }
+html.zockt-cr .episode-language-cell { grid-area: langs; margin-top: 8px; text-align: left !important; }
+html.zockt-cr .episode-row.zockt-last .episode-title-ger::after { display: block; width: max-content; margin: 6px 0 0; }
+html.zockt-cr .episode-table .episode-row.zockt-last > * { background: transparent !important; }
+html.zockt-cr .episode-language-cell .lang-chip {
+  padding: 0 !important;
+  margin-right: 10px;
+  background: transparent !important;
+  color: var(--cr-muted) !important;
+  font-size: .75rem;
+}
+
+/* ================================================================== Startseite */
+/* Kopfzeile: aktiver Menuepunkt mit orangem Strich statt weisser Pille */
+html.zockt-cr .navbar .nav-link.active {
+  background: transparent !important;
+  color: var(--cr-text) !important;
+  border-radius: 0 !important;
+  box-shadow: inset 0 -3px 0 var(--cr-orange);
+}
+
+/* Titelbild-Karussell ueber die volle Breite */
+html.zockt-cr .site-content > .mt-2:has(> .home-hero) { margin-top: 0 !important; }
+html.zockt-cr .home-hero {
+  position: relative;
+  width: calc(100vw - var(--zockt-sb, 0px));
+  margin: 0 0 8px calc(50% - (100vw - var(--zockt-sb, 0px)) / 2) !important;
+}
+html.zockt-cr .home-hero-main,
+html.zockt-cr .home-hero .swiper-slide,
+html.zockt-cr .home-hero-slide { height: clamp(380px, 68vh, 640px) !important; border-radius: 0 !important; }
+html.zockt-cr .home-hero-slide { background: var(--cr-black) !important; }
+html.zockt-cr .home-hero-slide::after {
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / .88) 0%, rgb(0 0 0 / .55) 32%, transparent 62%),
+    linear-gradient(0deg, #000 0%, rgb(0 0 0 / .5) 18%, transparent 42%) !important;
+}
+/* Text buendig mit den Reihen darunter (--zockt-pad = Seitenrand, von theme.js gemessen) */
+html.zockt-cr .home-hero-overlay {
+  inset: 0 !important;
+  display: flex !important;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding: 0 var(--zockt-pad, 34px) 100px !important;
+}
+html.zockt-cr .home-hero-overlay > * { max-width: min(620px, 52vw); }
+html.zockt-cr :is(.home-hero-bg img, .home-hero-video) { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+@media (max-width: 767.98px) {
+  html.zockt-cr .home-hero-main,
+  html.zockt-cr .home-hero .swiper-slide,
+  html.zockt-cr .home-hero-slide { height: clamp(340px, 62vh, 520px) !important; }
+  html.zockt-cr .home-hero-overlay > * { max-width: 100%; }
+  html.zockt-cr .home-hero-slide::after {
+    background: linear-gradient(0deg, #000 0%, rgb(0 0 0 / .7) 35%, transparent 75%) !important;
+  }
+}
+html.zockt-cr .home-hero-title {
+  font: 900 clamp(2.2rem, 4.2vw, 3.8rem)/1.05 var(--cr-font) !important;
+  letter-spacing: -.01em;
+  text-shadow: 0 2px 18px rgb(0 0 0 / .5);
+}
+html.zockt-cr .home-hero-badge {
+  padding: 0 !important;
+  background: none !important;
+  color: var(--cr-orange) !important;
+  font-weight: 900;
+}
+html.zockt-cr .home-hero-ratings,
+html.zockt-cr .home-hero-subtitle { color: #d6d6d6 !important; }
+html.zockt-cr .home-hero-cta {
+  padding: 12px 22px !important;
+  border-radius: 0 !important;
+  background: var(--cr-orange) !important;
+  color: var(--cr-black) !important;
+  font-weight: 900;
+  font-size: .9rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+html.zockt-cr .home-hero-overlay:hover .home-hero-cta { background: var(--cr-orange-hover) !important; }
+html.zockt-cr .home-hero-controls {
+  left: var(--zockt-pad, 34px) !important;
+  right: auto !important;
+  bottom: 30px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+}
+html.zockt-cr .home-hero-seg { border-radius: 0 !important; }
+html.zockt-cr .home-hero-seg-fill { background: var(--cr-orange) !important; border-radius: 0 !important; }
+html.zockt-cr .home-hero-btn { background: transparent !important; border-radius: 0 !important; }
+html.zockt-cr .home-hero-btn:hover { color: var(--cr-orange) !important; }
+
+/* Ueberschriften der Reihen */
+html.zockt-cr :is(.v2-head__title, .le2__title, .cal-head__title, .zockt-row-title) {
+  margin: 0;
+  color: var(--cr-text) !important;
+  font: 900 1.45rem/1.2 var(--cr-font) !important;
+}
+html.zockt-cr .v2-head__link,
+html.zockt-cr .cal-head__link,
+html.zockt-cr .le2__day-link {
+  padding: 4px 0 !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  color: var(--cr-muted) !important;
+  font-weight: 900;
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  text-decoration: none !important;
+}
+html.zockt-cr :is(.v2-head__link, .cal-head__link, .le2__day-link):hover { color: var(--cr-orange) !important; }
+
+/* Umschalter (Alle/Dub/Sub, Aktuell/Heute/..., Wochentage) als Reiter */
+html.zockt-cr :is(.le2__filter, .v2-seg) { padding: 0 !important; background: transparent !important; border-radius: 0 !important; gap: 2px; }
+html.zockt-cr :is(.le2__filter-btn, .v2-seg__item, .day-btn) {
+  background: transparent !important;
+  border-radius: 0 !important;
+  color: var(--cr-muted) !important;
+  font-weight: 900;
+  box-shadow: inset 0 -3px 0 transparent;
+}
+html.zockt-cr :is(.le2__filter-btn, .v2-seg__item, .day-btn):hover { color: var(--cr-text) !important; }
+html.zockt-cr :is(.le2__filter-btn.is-active, .v2-seg__item.active, .day-btn.active) {
+  color: var(--cr-text) !important;
+  box-shadow: inset 0 -3px 0 var(--cr-orange);
+}
+
+/* Neueste Episoden und Kalender: flache Listen */
+html.zockt-cr #latest-episodes,
+html.zockt-cr #schedule-card {
+  --le2-hairline: var(--cr-line);
+  --cal-hairline: var(--cr-line);
+  padding-inline: 0 !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html.zockt-cr :is(.le2__head, .cal-head) { padding-inline: 0 !important; border: 0 !important; }
+html.zockt-cr .le2__day-head { padding-inline: 0 !important; background: transparent !important; color: var(--cr-muted); }
+html.zockt-cr :is(.le2__row, #episode-list .episode-item) { border-radius: 0 !important; }
+html.zockt-cr :is(.le2__row, #episode-list .episode-item):hover { background: var(--cr-raised) !important; }
+html.zockt-cr :is(.le2__time, #episode-list .time) { color: var(--cr-muted) !important; font-weight: 700; }
+html.zockt-cr :is(.le2__name-text, #episode-list .ep-title) { color: var(--cr-text) !important; font-weight: 700; }
+html.zockt-cr .le2__row:hover .le2__name-text { color: var(--cr-orange) !important; }
+html.zockt-cr :is(.le2__code, #episode-list .ep-se) { color: var(--cr-muted) !important; }
+html.zockt-cr :is(.le2__meta, #episode-list .ep-meta) .lang-chip { background: transparent !important; padding: 0 !important; color: var(--cr-muted) !important; }
+html.zockt-cr .le2__more {
+  border: 2px solid #44464d !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--cr-text) !important;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+html.zockt-cr .le2__more:hover { border-color: var(--cr-orange) !important; color: var(--cr-orange) !important; }
+html.zockt-cr .cal-head__clock { background: transparent !important; color: var(--cr-muted) !important; }
+html.zockt-cr #dayNav .arrow-btn { background: transparent !important; border-radius: 0 !important; color: var(--cr-text) !important; }
+
+/* Poster-Reihen */
+html.zockt-cr :is(.v2-poster__cover, .v2-poster__cover img) { border-radius: 0 !important; background: var(--cr-raised) !important; }
+html.zockt-cr .v2-poster:hover .v2-poster__cover { outline: 2px solid var(--cr-orange); outline-offset: 0; }
+html.zockt-cr .v2-poster:hover :is(.v2-poster__title, .v2-poster__text > :first-child) { color: var(--cr-orange) !important; }
+html.zockt-cr .v2-poster__num {
+  color: transparent !important;
+  -webkit-text-stroke: 2px var(--cr-text);
+  text-shadow: none !important;
+}
+html.zockt-cr .v2-shelf__arrow {
+  border-radius: 0 !important;
+  background: rgb(0 0 0 / .75) !important;
+  box-shadow: none !important;
+}
+html.zockt-cr .v2-shelf__arrow:hover { background: var(--cr-orange) !important; color: var(--cr-black) !important; }
+
+/* Entdecken und Genres */
+html.zockt-cr :is(.v2-panel, .v2-shelf--list .v2-shelf__item > *) { background: var(--cr-surface) !important; border-radius: 0 !important; }
+html.zockt-cr .v2-genre { background: var(--cr-raised) !important; border-radius: 0 !important; font-weight: 700; }
+html.zockt-cr .v2-genre:hover { background: var(--cr-orange) !important; color: var(--cr-black) !important; }
+
+/* Weg damit: News, Community, Kommentare, Sammlungen */
+html.zockt-cr .v2-news,
+html.zockt-cr .v2-community,
+html.zockt-cr .v2-section:has(.v2-shelf--landscape),
+html.zockt-cr .v2-section:has(.v2-shelf--comment) { display: none !important; }
+
+html.zockt-cr .chat-toggle {
+  background: var(--cr-raised) !important;
+  border: 1px solid var(--cr-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html.zockt-cr .chat-toggle:hover { color: var(--cr-orange) !important; }
+
+/* ------------------------------------------------------------------ Weiterschauen */
+html.zockt-cr .zockt-continue { margin: 6px 0 34px; }
+html.zockt-cr .zockt-row-title { margin-bottom: 14px; }
+html.zockt-cr .zockt-shelf { position: relative; }
+html.zockt-cr .zockt-cards {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(240px, 22vw, 320px);
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+html.zockt-cr .zockt-cards > li { scroll-snap-align: start; }
+html.zockt-cr .zockt-card { display: block; color: var(--cr-text); text-decoration: none; }
+html.zockt-cr .zockt-card-shot {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 10px;
+  background: linear-gradient(0deg, rgb(0 0 0 / .7), transparent 50%), var(--zockt-shot, var(--cr-raised)) center / cover;
+}
+html.zockt-cr .zockt-card:hover .zockt-card-shot { outline: 2px solid var(--cr-orange); }
+html.zockt-cr .zockt-card-ep { position: absolute; left: 10px; bottom: 12px; font-weight: 900; font-size: 1.05rem; }
+html.zockt-cr .zockt-card-bar { position: absolute; inset: auto 0 0; height: 4px; background: rgb(255 255 255 / .25); }
+html.zockt-cr .zockt-card-bar::before { content: ""; display: block; width: var(--zockt-share); height: 100%; background: var(--cr-orange); }
+html.zockt-cr .zockt-card-series { display: block; color: var(--cr-muted); font-weight: 700; font-size: .8rem; }
+html.zockt-cr .zockt-card strong {
+  display: -webkit-box;
+  margin-top: 2px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-weight: 700;
+  line-height: 1.3;
+}
+html.zockt-cr .zockt-card:hover strong { color: var(--cr-orange); }
+html.zockt-cr .zockt-card-left { display: block; margin-top: 4px; color: var(--cr-muted); font-size: .8rem; }
+html.zockt-cr .zockt-card:focus-visible { outline: 2px solid var(--cr-orange); outline-offset: 3px; }
+html.zockt-cr .zockt-arrow {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  width: 44px;
+  height: calc(clamp(240px, 22vw, 320px) * 9 / 16);
+  border: 0;
+  background: rgb(0 0 0 / .75) no-repeat center / 14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'%3E%3Cpath d='M2 0 0 2l6 6-6 6 2 2 8-8z' fill='%23fff'/%3E%3C/svg%3E");
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .15s;
+}
+html.zockt-cr .zockt-arrow--prev { left: 0; transform: scaleX(-1); }
+html.zockt-cr .zockt-arrow--next { right: 0; }
+html.zockt-cr .zockt-shelf:hover .zockt-arrow,
+html.zockt-cr .zockt-arrow:focus-visible { opacity: 1; }
+html.zockt-cr .zockt-shelf.at-start .zockt-arrow--prev,
+html.zockt-cr .zockt-shelf.at-end .zockt-arrow--next { display: none; }
+html.zockt-cr .zockt-arrow:hover { background-color: var(--cr-orange); }
+
+/* Fussbereich */
+html.zockt-cr h5.text-footer-heading { color: var(--cr-text) !important; font-weight: 900; }
+html.zockt-cr p.text-footer-heading { color: var(--cr-muted) !important; }
+html.zockt-cr .footer-link:hover { color: var(--cr-orange) !important; }
+html.zockt-cr .v2-genres a:not(.v2-genre),
+html.zockt-cr .v2-genre--all,
+html.zockt-cr .v2-genres li:last-child a { color: var(--cr-orange) !important; }
+html.zockt-cr .v2-genres li:last-child a:hover { color: var(--cr-black) !important; }
