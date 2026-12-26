@@ -41,6 +41,28 @@ async function inPlayer(tabId, func, args = []) {
   return (await Promise.race([run, timeout])).map((r) => r.result).filter(Boolean);
 }
 
+// ---------------------------------------------------------------- Weiterschauen
+// Merkt sich pro Serie die Folge, die wirklich laeuft (nur lokal). Eine nur geoeffnete Seite zaehlt
+// nicht: Zurueck-Knopf und wiederhergestellte Tabs wuerden sonst eine alte Folge eintragen.
+const PLAYED_TICKS = 4; // Meldungen mit laufendem Video, je 5 Sekunden
+const played = new Map(); // Tab -> { key, ticks }
+function savePosition(tabId, episode, video, audible, ending) {
+  if (!episode.slug) return;
+  const key = `${episode.slug}/${episode.season}/${episode.episode}`;
+  const seen = played.get(tabId)?.key === key ? played.get(tabId) : { key, ticks: 0 };
+  played.set(tabId, seen);
+  const real = video?.duration >= 180 ? video : null; // kuerzer: Werbeclip
+  // Ohne Zugriff auf den Player verraet nur der Ton, dass etwas laeuft
+  if (real ? !real.paused : !video && audible) seen.ticks++;
+  if (seen.ticks < PLAYED_TICKS || (real && !(real.position > 0))) return;
+  const { position = 0, duration = 0 } = real || {};
+  const done = duration > 0 && (position >= duration * 0.9 || (position >= duration * 0.8 && position >= (ending?.start ?? Infinity)));
+  chrome.storage.local.set({ [`pos:${episode.slug}`]: {
+    season: Number(episode.season), episode: Number(episode.episode),
+    position: Math.round(position), duration: Math.round(duration), done, time: Date.now(),
+  } });
+}
+
 // ---------------------------------------------------------------- Meldungen der Seite
 async function onWatch(message, tab) {
   const { episode } = message;
@@ -55,15 +77,9 @@ async function onWatch(message, tab) {
   const videos = await inPlayer(tab.id, (c) => window.zocktPlayer?.tick(c), [config]);
   const video = videos.sort((a, b) => b.duration - a.duration)[0] || null;
   if (video?.duration >= 180) lookUpSkips(episode, video.duration);
-  // Abspielstelle fuer den Fortschrittsbalken unter "Weiterschauen" (Startseite, nur lokal)
-  if (episode.slug && video?.duration >= 180 && video.position > 0) {
-    chrome.storage.local.set({ [`pos:${episode.slug}`]: {
-      season: Number(episode.season), episode: Number(episode.episode),
-      position: Math.round(video.position), duration: Math.round(video.duration),
-    } });
-  }
-
   const { audible } = await chrome.tabs.get(tab.id);
+  savePosition(tab.id, episode, video, audible, skip.ed);
+
   // Angefangene Videos (auch pausierte) schuetzen den Tab vor dem Selbst-Neuladen
   if (video?.position > 0 || audible) await chrome.storage.session.set({ [`video-${tab.id}`]: true });
   else await chrome.storage.session.remove(`video-${tab.id}`);
@@ -304,6 +320,7 @@ async function checkUpdate() {
 }
 
 chrome.tabs.onRemoved.addListener((tabId) => {
+  played.delete(tabId);
   chrome.storage.session.remove(`video-${tabId}`);
   chrome.storage.session.get("now").then(({ now }) => now?.tab === tabId && chrome.storage.session.remove("now"));
   post({ type: "leave", tab: tabId }).catch(() => {});

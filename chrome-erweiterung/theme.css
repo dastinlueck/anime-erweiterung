@@ -225,7 +225,7 @@ html.zockt-cr .episode-title-ger { font-weight: 700; }
 html.zockt-cr .episode-row:hover .episode-title-ger { color: var(--cr-orange); }
 html.zockt-cr .episode-row.zockt-last > * { background: rgb(244 117 33 / .1) !important; }
 html.zockt-cr .episode-row.zockt-last .episode-title-ger::after {
-  content: "Zuletzt geschaut";
+  content: "Hier geht's weiter";
   margin-left: .6em;
   padding: 1px 6px;
   background: var(--cr-orange);

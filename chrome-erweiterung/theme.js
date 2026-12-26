@@ -8,6 +8,7 @@
   const root = document.documentElement;
   const clean = (text) => (text || "").replace(/\s+/g, " ").trim();
   let font = null;
+  let rows = 0; // Aufrufe von continueRow
 
   function apply(on) {
     root.classList.toggle("zockt-cr", on);
@@ -55,28 +56,19 @@
     return pick ? new URL(pick.src, location.href).href : null;
   }
 
-  if (location.pathname === "/") return whenReady(homePage);
-
-  const page = location.pathname.match(/^\/anime\/(?:stream\/)?([^/]+)(?:\/staffel-(\d+)(?:\/episode-(\d+))?)?\/?$/);
-  if (!page) return;
-  const slug = page[1];
-  const season = Number(page[2] || 1);
-  const episode = page[3] ? Number(page[3]) : null;
-  const lastKey = `last:${slug}`;
-  const seasonUrl = (s) => `/anime/stream/${slug}/staffel-${s}`;
   const numbers = (href) => {
     const m = (href || "").match(/staffel-(\d+)\/episode-(\d+)/);
     return m ? { season: Number(m[1]), episode: Number(m[2]) } : null;
   };
 
   // Folgen einer Staffel mit Titeln, aus deren Seite gelesen (Skripte dort laufen nicht)
-  async function seasonEpisodes(s) {
+  async function seasonEpisodes(slug, s) {
     const key = `zockt-staffel:${slug}/${s}`;
     try {
       const hit = sessionStorage.getItem(key);
       if (hit) return JSON.parse(hit);
     } catch {}
-    const html = await (await fetch(seasonUrl(s))).text();
+    const html = await (await fetch(`/anime/stream/${slug}/staffel-${s}`)).text();
     const doc = new DOMParser().parseFromString(html, "text/html");
     const list = [...doc.querySelectorAll(".episode-row")].map((row) => ({
       href: (row.getAttribute("onclick") || "").match(/'([^']+)'/)?.[1],
@@ -86,6 +78,35 @@
     try { sessionStorage.setItem(key, JSON.stringify(list)); } catch {}
     return list;
   }
+
+  // Wo es weitergeht: die angefangene Folge, nach einer fertigen die naechste. null = alles geschaut
+  async function resumePoint(slug, last, pos) {
+    if (!pos) return { ...last, slug };
+    if (pos.season !== last.season || pos.episode !== last.episode) {
+      // Bis 1.10 trug schon das Oeffnen einer Seite die Folge ein: was wirklich lief, gilt
+      const played = (await seasonEpisodes(slug, pos.season).catch(() => []))
+        .find((e) => numbers(e.href)?.season === pos.season && numbers(e.href).episode === pos.episode);
+      last = { ...last, season: pos.season, episode: pos.episode, episodeTitle: played?.title, next: null };
+    }
+    if (!pos.duration || !(pos.done || pos.position >= pos.duration * 0.9)) return { ...last, slug, pos: pos.duration ? pos : null };
+    let { next } = last;
+    if (!next) {
+      // Beim Schauen gab es noch keine naechste: nachsehen, ob inzwischen eine erschienen ist
+      const later = async (s, after) => (await seasonEpisodes(slug, s).catch(() => []))
+        .map((e) => ({ ...numbers(e.href), title: e.title })).find((e) => e.season === s && e.episode > after);
+      next = await later(last.season, last.episode) || (last.season > 0 ? await later(last.season + 1, 0) : null);
+    }
+    return next ? { ...last, slug, season: next.season, episode: next.episode, episodeTitle: next.title, pos: null } : null;
+  }
+
+  if (location.pathname === "/") return whenReady(homePage);
+
+  const page = location.pathname.match(/^\/anime\/(?:stream\/)?([^/]+)(?:\/staffel-(\d+)(?:\/episode-(\d+))?)?\/?$/);
+  if (!page) return;
+  const slug = page[1];
+  const season = Number(page[2] || 1);
+  const episode = page[3] ? Number(page[3]) : null;
+  const lastKey = `last:${slug}`;
 
   function backdrop(use) {
     const src = backdropSrc();
@@ -108,10 +129,15 @@
     const title = layout.querySelector(".episode-title");
     const series = clean(document.querySelector(".series-info-card__title")?.textContent)
       || clean(title?.querySelector(".episode-title__context")?.textContent.split("·")[0]);
-    chrome.storage.local.set({ [lastKey]: {
-      season, episode, time: Date.now(), title: series,
+    // Fuer "Weiterschauen" zaehlt die Folge erst, wenn sie wirklich laeuft: dann schreibt background.js "pos:"
+    const entry = {
+      season, episode, title: series,
       episodeTitle: clean(title?.querySelector(".episode-title__main")?.textContent), shot: backdropSrc(700),
-    } });
+    };
+    chrome.storage.onChanged.addListener((changes) => {
+      const pos = changes[`pos:${slug}`]?.newValue;
+      if (pos?.season === season && pos.episode === episode) chrome.storage.local.set({ [lastKey]: { ...entry, time: Date.now() } });
+    });
     if (title) {
       title.before(make("a", { className: "zockt-ui zockt-series", href: `/anime/stream/${slug}`, textContent: series }));
       title.querySelector(".episode-title__main")?.setAttribute("data-zockt-prefix", `E${episode} – `);
@@ -129,23 +155,24 @@
     const panel = make("div", { className: "zockt-ui zockt-panel" });
     side.prepend(panel);
     backdrop((url) => panel.style.setProperty("--zockt-shot", url));
-    sidePanel(panel).catch(() => panel.remove());
+    sidePanel(panel, entry).catch(() => panel.remove());
   }
 
-  async function sidePanel(panel) {
-    const here = await seasonEpisodes(season);
+  async function sidePanel(panel, entry) {
+    const here = await seasonEpisodes(slug, season);
     const index = here.findIndex((e) => numbers(e.href)?.episode === episode);
     let next = index >= 0 ? here[index + 1] : null;
     if (!next) {
       // Letzte Folge der Staffel: der Pfeil-Link der Seite fuehrt zur naechsten Staffel
       const arrow = [...document.querySelectorAll(".episode-layout__stage a.btn")].find((a) => a.textContent.includes("→"));
       const n = numbers(arrow?.getAttribute("href"));
-      if (n) next = (await seasonEpisodes(n.season).catch(() => [])).find((e) => numbers(e.href)?.episode === n.episode)
+      if (n) next = (await seasonEpisodes(slug, n.season).catch(() => [])).find((e) => numbers(e.href)?.episode === n.episode)
         || { href: arrow.getAttribute("href"), number: String(n.episode), title: "" };
     }
 
     if (next) {
       const n = numbers(next.href);
+      entry.next = { ...n, title: next.title };
       panel.append(
         make("h2", { className: "zockt-label", textContent: "Nächste Folge" }),
         make("a", { className: "zockt-next", href: next.href },
@@ -166,7 +193,7 @@
       make("h2", { className: "zockt-label", textContent: "Folgen" }), seasons.length > 1 ? select : null), list);
 
     async function show(s) {
-      const episodes = s === season ? here : await seasonEpisodes(s).catch(() => []);
+      const episodes = s === season ? here : await seasonEpisodes(slug, s).catch(() => []);
       list.replaceChildren(...episodes.map((e) => {
         const n = numbers(e.href);
         const link = make("a", { href: e.href },
@@ -195,7 +222,8 @@
     }
     document.querySelector("section:has(> [id^='react-'])")?.before(commentsButton());
 
-    const last = (await chrome.storage.local.get(lastKey))[lastKey];
+    const stored = await chrome.storage.local.get([lastKey, `pos:${slug}`]);
+    const last = stored[lastKey] && await resumePoint(slug, stored[lastKey], stored[`pos:${slug}`]);
     if (!last) return;
     const play = document.querySelector(".series-play-btn");
     if (play) {
@@ -218,7 +246,7 @@
   whenReady(() => (episode ? episodePage() : seriesPage()));
 
   // ---------------------------------------------------------------- Startseite
-  // Reihe "Weiterschauen" mit den zuletzt geoeffneten Folgen, neueste zuerst
+  // Reihe "Weiterschauen" mit den zuletzt geschauten Serien, neueste zuerst
   async function homePage() {
     // Breite der Bildlaufleiste, damit das Titelbild genau bis an beide Raender reicht
     const content = document.querySelector(".site-content");
@@ -229,13 +257,24 @@
     gutter();
     addEventListener("resize", gutter);
 
+    // Auch eine schon offene Startseite (Zurueck-Knopf, anderer Tab) zeigt den neuesten Stand
+    addEventListener("pageshow", (e) => e.persisted && continueRow());
+    document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && continueRow());
+    await continueRow();
+  }
+
+  async function continueRow() {
+    const run = ++rows;
     const hero = document.querySelector(".home-hero");
     const all = await chrome.storage.local.get(null);
-    const items = Object.entries(all)
+    const latest = Object.entries(all)
       .filter(([key, value]) => key.startsWith("last:") && value?.title)
-      .map(([key, value]) => ({ ...value, slug: key.slice(5), pos: all[`pos:${key.slice(5)}`] }))
-      .sort((a, b) => b.time - a.time)
+      .sort(([, a], [, b]) => b.time - a.time)
       .slice(0, 12);
+    const items = (await Promise.all(latest.map(([key, value]) => resumePoint(key.slice(5), value, all[`pos:${key.slice(5)}`]))))
+      .filter(Boolean);
+    if (run !== rows) return; // inzwischen laeuft ein neuerer Aufruf
+    document.querySelector(".zockt-continue")?.remove();
     if (!hero || !items.length) return;
 
     const track = make("ul", { className: "zockt-cards" }, ...items.map(card));
@@ -258,8 +297,7 @@
 
   function card(item) {
     const pos = item.pos;
-    const same = pos && pos.season === item.season && pos.episode === item.episode && pos.duration > 0;
-    const share = same ? Math.min(1, pos.position / pos.duration) : 0;
+    const share = pos ? Math.min(1, pos.position / pos.duration) : 0;
     const shot = make("span", { className: "zockt-card-shot" },
       make("span", { className: "zockt-card-ep", textContent: `S${item.season} E${item.episode}` }));
     if (item.shot) shot.style.setProperty("--zockt-shot", css(item.shot));
@@ -268,7 +306,7 @@
       bar.style.setProperty("--zockt-share", `${(share * 100).toFixed(1)}%`);
       shot.append(bar);
     }
-    const left = same && share < 0.95 ? Math.max(1, Math.round((pos.duration - pos.position) / 60)) : 0;
+    const left = pos ? Math.max(1, Math.round((pos.duration - pos.position) / 60)) : 0;
     return make("li", {}, make("a", { className: "zockt-card", href: `/anime/stream/${item.slug}/staffel-${item.season}/episode-${item.episode}` },
       shot,
       make("small", { className: "zockt-card-series", textContent: item.title }),
