@@ -35,7 +35,8 @@
   }
 
   // ---------------------------------------------------------------- Knopf und Hinweis im Player
-  // Liegt in der obersten Ebene, damit er auch im Vollbild sichtbar ist.
+  // Liegt in der obersten Ebene, damit er auch im Vollbild sichtbar ist. Klicks laesst Chrome dort
+  // aber nur innerhalb des Vollbild-Elements zu, darum zieht er bei Vollbild dorthin um.
   let host = null, button = null, label = null;
   function ui() {
     if (host) return;
@@ -62,12 +63,26 @@
     label = root.querySelector("span");
     button = root.querySelector("button");
     host.box = box;
-    for (const type of ["pointerdown", "mousedown", "click", "dblclick"]) {
-      box.addEventListener(type, (e) => e.stopPropagation());
+    for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend", "click", "dblclick"]) {
+      box.addEventListener(type, (e) => e.stopPropagation(), { passive: true });
     }
-    document.addEventListener("fullscreenchange", () => host.isConnected && host.matches(":popover-open") && raise());
+    document.addEventListener("fullscreenchange", () => shown && raise());
+    // Ist das Video selbst im Vollbild, passt nichts hinein: Klicks an der Stelle des Knopfs abfangen
+    for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "click"]) {
+      addEventListener(type, (e) => {
+        if (!shown || document.fullscreenElement?.tagName !== "VIDEO") return;
+        const r = button.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (type === "click") button.onclick();
+      }, true);
+    }
   }
   function raise() {
+    const full = document.fullscreenElement;
+    const place = full && full.tagName !== "VIDEO" ? full : document.documentElement;
+    if (host.parentNode !== place) place.append(host);
     // Erneut zeigen, damit der Knopf ueber einem spaeter gestarteten Vollbild liegt
     if (host.matches(":popover-open")) host.hidePopover();
     host.showPopover();
@@ -75,8 +90,7 @@
   let shown = "";
   function show(id, text, action, onClick) {
     ui();
-    if (!host.isConnected) document.documentElement.append(host);
-    if (shown !== id) {
+    if (shown !== id || !host.isConnected) {
       shown = id;
       label.textContent = text;
       button.textContent = action;

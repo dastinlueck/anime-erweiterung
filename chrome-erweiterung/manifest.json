@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Zockt: Anime in Discord",
-  "version": "1.11",
+  "version": "1.12",
   "description": "Zeigt in Discord, welchen Anime du gerade auf aniworld.to schaust, startet die nächste Folge von selbst, blockt Werbefenster, überspringt Intro und Ending und gibt aniworld.to auf Wunsch einen Crunchyroll-Look. Braucht das Programm Zockt.",
   "minimum_chrome_version": "116",
   "permissions": ["storage", "scripting"],

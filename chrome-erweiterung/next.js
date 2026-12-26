@@ -30,7 +30,9 @@
     box?.remove();
     box = null;
     if (!text) return;
-    box = document.createElement("div");
+    // Im Vollbild des Players sind Klicks auf die Seite gesperrt, ausser in einem modalen Dialog
+    const modal = onCancel && document.fullscreenElement;
+    box = document.createElement(modal ? "dialog" : "div");
     box.setAttribute("role", "status");
     box.style.cssText = "position:fixed;right:24px;bottom:24px;z-index:2147483647;display:flex;gap:14px;align-items:center;" +
       "padding:12px 16px;border:0;border-radius:8px;background:#16181d;color:#fff;font:15px system-ui,sans-serif;" +
@@ -46,8 +48,13 @@
       box.append(button);
     }
     document.body.append(box);
-    box.popover = "manual"; // oberste Ebene, auch ueber dem fensterfuellenden Player
-    box.showPopover();
+    if (modal) {
+      box.addEventListener("cancel", onCancel); // Escape
+      box.showModal();
+    } else {
+      box.popover = "manual"; // oberste Ebene, auch ueber dem fensterfuellenden Player
+      box.showPopover();
+    }
     return label;
   }
 
