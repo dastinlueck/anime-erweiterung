@@ -32,6 +32,7 @@ Sofort aktualisieren: **Installieren.bat** noch einmal starten.
 - Beim Klick auf „Zugriff erlauben“ fragt Chrome nach allen Webseiten, weil der Player von wechselnden Adressen kommt.
 - Für die Intro-Zeiten fragt die Erweiterung bei AniList und AniSkip nach dem Anime, den du gerade schaust.
   Was du zuletzt geschaut hast, bleibt in deinem Browser.
+- Bist du bei aniworld.to angemeldet, zeigt „Weiterschauen“ auch Folgen, die du auf einem anderen Gerät geschaut hast.
 
 ## Entfernen
 

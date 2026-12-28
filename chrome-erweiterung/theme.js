@@ -9,6 +9,7 @@
   const clean = (text) => (text || "").replace(/\s+/g, " ").trim();
   let font = null;
   let rows = 0; // Aufrufe von continueRow
+  let account = null; // zuletzt gelesener Verlauf des Kontos: { time, list }
 
   function apply(on) {
     root.classList.toggle("zockt-cr", on);
@@ -79,6 +80,13 @@
     return list;
   }
 
+  // Folge danach laut Folgenliste, auch ueber das Staffelende hinweg
+  async function laterEpisode(slug, { season, episode }) {
+    const later = async (s, after) => (await seasonEpisodes(slug, s).catch(() => []))
+      .map((e) => ({ ...numbers(e.href), title: e.title })).find((e) => e.season === s && e.episode > after);
+    return await later(season, episode) || (season > 0 ? await later(season + 1, 0) : null);
+  }
+
   // Wo es weitergeht: die angefangene Folge, nach einer fertigen die naechste. null = alles geschaut
   async function resumePoint(slug, last, pos) {
     if (!pos) return { ...last, slug };
@@ -89,14 +97,44 @@
       last = { ...last, season: pos.season, episode: pos.episode, episodeTitle: played?.title, next: null };
     }
     if (!pos.duration || !(pos.done || pos.position >= pos.duration * 0.9)) return { ...last, slug, pos: pos.duration ? pos : null };
-    let { next } = last;
-    if (!next) {
-      // Beim Schauen gab es noch keine naechste: nachsehen, ob inzwischen eine erschienen ist
-      const later = async (s, after) => (await seasonEpisodes(slug, s).catch(() => []))
-        .map((e) => ({ ...numbers(e.href), title: e.title })).find((e) => e.season === s && e.episode > after);
-      next = await later(last.season, last.episode) || (last.season > 0 ? await later(last.season + 1, 0) : null);
-    }
+    // Gab es beim Schauen noch keine naechste: nachsehen, ob inzwischen eine erschienen ist
+    const next = last.next || await laterEpisode(slug, last);
     return next ? { ...last, slug, season: next.season, episode: next.episode, episodeTitle: next.title, pos: null } : null;
+  }
+
+  // Verlauf des aniworld-Kontos, neueste zuerst: kennt auch Folgen vom Handy oder einem anderen Browser.
+  // Leer, wenn niemand angemeldet ist
+  const HISTORY = "/account/watch-history";
+  function accountHistory() {
+    if (!document.querySelector(`a[href$="${HISTORY}"]`)) return [];
+    if (!account || Date.now() - account.time > 60_000) account = { time: Date.now(), list: readHistory().catch(() => []) };
+    return account.list;
+  }
+  async function readHistory() {
+    const html = await (await fetch(HISTORY, { signal: AbortSignal.timeout(4000) })).text();
+    return [...new DOMParser().parseFromString(html, "text/html").querySelectorAll(".seen-card")].map((entry) => {
+      const link = entry.querySelector("h2 a");
+      const day = entry.textContent.match(/(\d{4}-\d\d-\d\d) (\d\d:\d\d)/);
+      const shot = (entry.getAttribute("style") || "").match(/url\(['"]?([^'")]+)/)?.[1];
+      return {
+        ...numbers(link?.getAttribute("href")), slug: link?.getAttribute("href").match(/\/anime\/(?:stream\/)?([^/]+)/)?.[1],
+        title: clean(link?.textContent), episodeTitle: clean(entry.querySelector("p")?.textContent).replace(/^S\d+ E\d+\s*[–-]?\s*/, ""),
+        time: day ? new Date(`${day[1]}T${day[2]}`).getTime() : 0, shot: shot && new URL(shot, location.href).href,
+      };
+    }).filter((e) => e.slug && e.episode && e.time)
+      .sort((a, b) => b.time - a.time || b.season - a.season || b.episode - a.episode);
+  }
+
+  // Neuester Stand einer Serie: aus diesem Browser oder, wenn dort spaeter geschaut, aus dem Konto
+  async function newestPoint(slug, last, pos, history) {
+    // Innerhalb weniger Minuten abgehakt statt geschaut: dann zaehlt die hoechste Folge
+    const own = history.filter((e) => e.slug === slug);
+    const seen = own.filter((e) => own[0].time - e.time < 10 * 60_000)
+      .sort((a, b) => b.season - a.season || b.episode - a.episode)[0];
+    const here = pos || last;
+    const same = seen && here && seen.season === here.season && seen.episode === here.episode;
+    if (seen && !same && seen.time > (pos?.time || last?.time || 0)) return { ...seen, account: true };
+    return last ? resumePoint(slug, last, pos) : null;
   }
 
   if (location.pathname === "/") return whenReady(homePage);
@@ -223,10 +261,12 @@
     document.querySelector("section:has(> [id^='react-'])")?.before(commentsButton());
 
     const stored = await chrome.storage.local.get([lastKey, `pos:${slug}`]);
-    const last = stored[lastKey] && await resumePoint(slug, stored[lastKey], stored[`pos:${slug}`]);
+    let last = await newestPoint(slug, stored[lastKey], stored[`pos:${slug}`], await accountHistory());
     if (!last) return;
     const play = document.querySelector(".series-play-btn");
-    if (play) {
+    // Beim Stand aus dem Konto fuehrt der Knopf der Seite schon zur richtigen Folge
+    if (last.account) last = numbers(play?.getAttribute("href")) || last;
+    else if (play) {
       const label = play.querySelector("span") || play;
       const original = { href: play.getAttribute("href"), text: label.textContent };
       const update = () => {
@@ -267,12 +307,18 @@
     const run = ++rows;
     const hero = document.querySelector(".home-hero");
     const all = await chrome.storage.local.get(null);
-    const latest = Object.entries(all)
-      .filter(([key, value]) => key.startsWith("last:") && value?.title)
-      .sort(([, a], [, b]) => b.time - a.time)
-      .slice(0, 12);
-    const items = (await Promise.all(latest.map(([key, value]) => resumePoint(key.slice(5), value, all[`pos:${key.slice(5)}`]))))
-      .filter(Boolean);
+    const history = await accountHistory();
+    const slugs = new Map(); // Serie -> zuletzt geschaut
+    for (const [key, value] of Object.entries(all)) if (key.startsWith("last:") && value?.title) slugs.set(key.slice(5), value.time);
+    for (const { slug, time } of history) slugs.set(slug, Math.max(time, slugs.get(slug) || 0));
+    const latest = [...slugs].sort(([, a], [, b]) => b - a).slice(0, 12);
+    const items = (await Promise.all(latest.map(async ([slug]) => {
+      const item = await newestPoint(slug, all[`last:${slug}`], all[`pos:${slug}`], history);
+      if (!item?.account) return item;
+      const next = await nextOf(item);
+      // Letzte Folge der Serie, vor ueber einer Woche geschaut: fertig
+      return next || Date.now() - item.time < 7 * 86_400_000 ? { ...item, after: next } : null;
+    }))).filter(Boolean);
     if (run !== rows) return; // inzwischen laeuft ein neuerer Aufruf
     document.querySelector(".zockt-continue")?.remove();
     if (!hero || !items.length) return;
@@ -291,8 +337,17 @@
     track.addEventListener("scroll", edges, { passive: true });
     addEventListener("resize", edges);
     hero.after(make("section", { className: "zockt-ui zockt-continue" },
-      make("h2", { className: "zockt-row-title", textContent: "Weiterschauen" }), shelf));
+      make("div", { className: "zockt-row-head" },
+        make("h2", { className: "zockt-row-title", textContent: "Weiterschauen" }),
+        history.length ? make("a", { className: "v2-head__link", href: HISTORY, textContent: "Alle anzeigen" }) : null),
+      shelf));
     edges();
+  }
+
+  // Naechste Folge aus der Reihe "Weiter anschauen", die aniworld Angemeldeten zeigt, sonst aus der Folgenliste
+  function nextOf(item) {
+    const poster = document.querySelector(`[aria-labelledby='v2-continue-title'] a.v2-poster[href$="/${item.slug}/staffel-${item.season}/episode-${item.episode}"]`);
+    return poster ? numbers(poster.parentElement.querySelector(".v2-poster__next")?.getAttribute("href")) : laterEpisode(item.slug, item);
   }
 
   function card(item) {
@@ -307,10 +362,12 @@
       shot.append(bar);
     }
     const left = pos ? Math.max(1, Math.round((pos.duration - pos.position) / 60)) : 0;
+    const next = item.after;
     return make("li", {}, make("a", { className: "zockt-card", href: `/anime/stream/${item.slug}/staffel-${item.season}/episode-${item.episode}` },
       shot,
       make("small", { className: "zockt-card-series", textContent: item.title }),
       make("strong", { textContent: item.episodeTitle ? `E${item.episode} – ${item.episodeTitle}` : `Folge ${item.episode}` }),
-      left ? make("small", { className: "zockt-card-left", textContent: `noch ${left} Min.` }) : null));
+      left ? make("small", { className: "zockt-card-left", textContent: `noch ${left} Min.` }) : null),
+      next ? make("a", { className: "zockt-card-next", href: `/anime/stream/${item.slug}/staffel-${next.season}/episode-${next.episode}`, textContent: `Nächste: S${next.season} E${next.episode}` }) : null);
   }
 })();

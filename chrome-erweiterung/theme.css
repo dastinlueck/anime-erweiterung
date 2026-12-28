@@ -730,7 +730,11 @@ html.zockt-cr .chat-toggle:hover { color: var(--cr-orange) !important; }
 
 /* ------------------------------------------------------------------ Weiterschauen */
 html.zockt-cr .zockt-continue { margin: 6px 0 34px; }
-html.zockt-cr .zockt-row-title { margin-bottom: 14px; }
+html.zockt-cr .zockt-row-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+/* Die eigene Reihe enthaelt den Verlauf des Kontos schon */
+html.zockt-cr:has(.zockt-continue) .v2-section[aria-labelledby="v2-continue-title"] { display: none !important; }
+html.zockt-cr .zockt-card-next { display: inline-block; margin-top: 6px; color: var(--cr-orange); font-weight: 900; font-size: .8rem; text-decoration: none; }
+html.zockt-cr .zockt-card-next:hover { text-decoration: underline; }
 html.zockt-cr .zockt-shelf { position: relative; }
 html.zockt-cr .zockt-cards {
   display: grid;
